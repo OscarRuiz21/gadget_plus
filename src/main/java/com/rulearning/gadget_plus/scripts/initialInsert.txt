@@ -1,0 +1,26 @@
+    final var HOME = this.categoryRepository.findById(1L).orElseThrow();
+    final var OFFICE = this.categoryRepository.findById(2L).orElseThrow();
+
+		this.productCatalogRepository.findAll().forEach(product -> {
+        if(product.getDescription().contains("home")){
+            product.addCategory(HOME);
+        }
+        if(product.getDescription().contains("office")){
+            product.addCategory(OFFICE);
+        }
+        this.productCatalogRepository.save(product);
+    });
+
+
+    var random = new Random();
+    var productsCatalog = new LinkedList<>(this.productCatalogRepository.findAll());
+		IntStream.range(0, productsCatalog.size()).forEach(i -> {
+        var idOrderRandom = random.nextLong(16)+1;
+        var orderRandom = this.orderRepository.findById(idOrderRandom).orElseThrow();
+        var product = ProductEntity.builder()
+                .quantity(BigInteger.valueOf(random.nextInt(5)+1))
+                .catalog(productsCatalog.poll())
+                .build();
+        orderRandom.addProduct(product);
+        product.setOrder(orderRandom);
+        this.orderRepository.save(orderRandom);
